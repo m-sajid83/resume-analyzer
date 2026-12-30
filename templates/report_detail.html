@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Report | Resume Analyzer{% endblock %}
+
+{% block content %}
+
+<div class="report-page">
+
+    <!-- Page Heading -->
+    <div class="report-header">
+        <div>
+            <span class="report-eyebrow">RESUME INSIGHTS</span>
+            <h1>Analysis Report</h1>
+            <p>AI-powered resume analysis for
+                <strong>{{ report.target_role }}</strong>
+            </p>
+        </div>
+
+        <a href="{{ url_for('history') }}" class="report-back-top">
+            ← Back to History
+        </a>
+    </div>
+
+    <!-- Candidate Summary -->
+    <section class="report-card summary-card">
+        <div class="section-heading">
+            <span class="section-icon">👤</span>
+            <div>
+                <h2>Candidate Summary</h2>
+                <p>Your professional profile at a glance</p>
+            </div>
+        </div>
+
+        <p class="summary-text">
+            {{ analysis.candidate_summary }}
+        </p>
+    </section>
+
+    <!-- Overall Score -->
+    <section class="report-card score-card">
+        <div class="score-content">
+            <div>
+                <span class="report-eyebrow">YOUR RESUME SCORE</span>
+                <h2>Overall Performance</h2>
+                <p>{{ analysis.score_explanation }}</p>
+            </div>
+
+            <div class="score-circle" data-score="{{ analysis.overall_score | int }}">
+                <div class="score-inner">
+                    <strong>{{ analysis.overall_score }}</strong>
+                    <span>/ 100</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="score-track">
+            <div class="score-fill" data-score="{{ analysis.overall_score | int }}">
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <div class="report-grid">
+
+        <section class="report-card">
+            <div class="section-heading">
+                <span class="section-icon">✓</span>
+                <div>
+                    <h2>Skills Found</h2>
+                    <p>Skills identified in your resume</p>
+                </div>
+            </div>
+
+            <div class="skill-list">
+                {% for skill in analysis.skills_found %}
+                <span class="skill-badge">{{ skill }}</span>
+                {% else %}
+                <p>No skills identified.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="report-card">
+            <div class="section-heading">
+                <span class="section-icon">＋</span>
+                <div>
+                    <h2>Missing Skills</h2>
+                    <p>Skills to develop for your target role</p>
+                </div>
+            </div>
+
+            <div class="skill-list">
+                {% for skill in analysis.missing_skills %}
+                <span class="missing-badge">{{ skill }}</span>
+                {% else %}
+                <p>No missing skills identified.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Strengths and Weaknesses -->
+    <div class="report-grid">
+
+        <section class="report-card">
+            <div class="section-heading">
+                <span class="section-icon">💪</span>
+                <div>
+                    <h2>Strengths</h2>
+                    <p>Your key advantages</p>
+                </div>
+            </div>
+
+            <ul class="report-list strength-list">
+                {% for item in analysis.strengths %}
+                <li>{{ item }}</li>
+                {% else %}
+                <li>No strengths available.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="report-card">
+            <div class="section-heading">
+                <span class="section-icon">⚠</span>
+                <div>
+                    <h2>Weaknesses</h2>
+                    <p>Areas that need improvement</p>
+                </div>
+            </div>
+
+            <ul class="report-list weakness-list">
+                {% for item in analysis.weaknesses %}
+                <li>{{ item }}</li>
+                {% else %}
+                <li>No weaknesses identified.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+    </div>
+
+    <!-- Improvement Suggestions -->
+    <section class="report-card">
+        <div class="section-heading">
+            <span class="section-icon">🚀</span>
+            <div>
+                <h2>Improvement Suggestions</h2>
+                <p>Recommended actions to improve your resume</p>
+            </div>
+        </div>
+
+        <div class="suggestion-list">
+            {% for item in analysis.improvement_suggestions %}
+            <div class="suggestion-item">
+                <span class="suggestion-number">
+                    {{ loop.index }}
+                </span>
+                <p>{{ item }}</p>
+            </div>
+            {% else %}
+            <p>No suggestions available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Learning Roadmap -->
+    <section class="report-card">
+        <div class="section-heading">
+            <span class="section-icon">📚</span>
+            <div>
+                <h2>Learning Roadmap</h2>
+                <p>Your recommended learning path</p>
+            </div>
+        </div>
+
+        <div class="roadmap-list">
+            {% for item in analysis.learning_roadmap %}
+            <div class="roadmap-item">
+                <div class="roadmap-number">
+                    {{ loop.index }}
+                </div>
+
+                <div class="roadmap-content">
+                    <div class="roadmap-title">
+                        <h3>{{ item.topic }}</h3>
+                        <span class="priority-badge">
+                            {{ item.priority }}
+                        </span>
+                    </div>
+
+                    <p>{{ item.description }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p>No learning roadmap available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Interview Questions -->
+    <section class="report-card">
+        <div class="section-heading">
+            <span class="section-icon">🎯</span>
+            <div>
+                <h2>Interview Preparation</h2>
+                <p>Practice these questions for your target role</p>
+            </div>
+        </div>
+
+        <div class="interview-list">
+            {% for item in analysis.interview_questions %}
+            <div class="interview-item">
+                <span class="question-number">
+                    QUESTION {{ loop.index }}
+                </span>
+
+                <h3>{{ item.question }}</h3>
+
+                <div class="sample-answer">
+                    <strong>Sample Answer</strong>
+                    <p>{{ item.sample_answer }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p>No interview questions available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <div class="report-footer">
+        <a href="{{ url_for('history') }}" class="report-back-button">
+            ← Back to History
+        </a>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll(".score-fill").forEach(function (bar) {
+            const score = Math.max(0, Math.min(100, Number(bar.dataset.score) || 0));
+            bar.style.width = score + "%";
+        });
+
+        document.querySelectorAll(".score-circle").forEach(function (circle) {
+            const score = Math.max(0, Math.min(100, Number(circle.dataset.score) || 0));
+            circle.style.setProperty("--score", score);
+        });
+
+    });
+</script>
+{% endblock %}

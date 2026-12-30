@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Resume Analyzer{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    {% if session.get('user_id') %}
+
+    <div class="app-shell">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="app-sidebar">
+
+            <a href="{{ url_for('dashboard') }}" class="app-logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Resume Analyzer Logo" class="brand-logo">
+            </a>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">WORKSPACE</span>
+
+                <a href="{{ url_for('dashboard') }}"
+                    class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="sidebar-icon">⌂</span>
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('history') }}"
+                    class="sidebar-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    <span class="sidebar-icon">▤</span>
+                    Report History
+                </a>
+
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                    <span class="sidebar-icon">＋</span>
+                    New Analysis
+                </a>
+            </div>
+
+            <div class="sidebar-section sidebar-bottom">
+                <span class="sidebar-label">ACCOUNT</span>
+
+                <a href="{{ url_for('logout') }}" class="sidebar-link">
+                    <span class="sidebar-icon">↪</span>
+                    Sign Out
+                </a>
+            </div>
+
+            <!-- ACCOUNT PROFILE -->
+            <div class="sidebar-profile">
+
+                <div class="profile-avatar">
+                    {{ get_display_name(session.get('user_email'))[0]|upper }}
+                </div>
+
+                <div class="profile-details">
+                    <strong>{{ get_display_name(session.get('user_email')) }}</strong>
+                    <span>{{ session.get('user_email') }}</span>
+                </div>
+
+                <button type="button" class="profile-menu-icon" id="profileMenuButton" aria-label="Open account menu"
+                    aria-expanded="false">
+                    ···
+                </button>
+
+                <!-- ACCOUNT DROPDOWN -->
+                <div class="profile-dropdown" id="profileDropdown">
+
+                    <div class="dropdown-user-info">
+                        <strong>{{ get_display_name(session.get('user_email')) }}</strong>
+                        <span>{{ session.get('user_email') }}</span>
+                    </div>
+
+                    <a href="{{ url_for('logout') }}" class="dropdown-logout">
+                        <span>↪</span>
+                        Sign Out
+                    </a>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN WORKSPACE -->
+        <div class="app-main">
+
+            <header class="workspace-topbar">
+                <div>
+                    <span class="workspace-breadcrumb">Workspace</span>
+                    <span class="breadcrumb-divider">/</span>
+                    <span class="workspace-current">
+                        {% block page_name %}Overview{% endblock %}
+                    </span>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="online-indicator"></span>
+                    <span>Workspace active</span>
+                </div>
+            </header>
+
+            {% else %}
+
+            <div class="auth-shell">
+
+                <header class="auth-topbar">
+                    <a href="{{ url_for('home') }}" class="auth-brand">
+                        <span class="auth-brand-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24"
+                                fill="none" stroke="#CAB5A7" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <path d="M14 2v6h6" />
+                                <path d="M8 13h8" />
+                                <path d="M8 17h8" />
+                                <path d="M8 9h2" />
+                            </svg>
+                        </span>
+
+                        <span class="auth-brand-name">
+                            Resume<span>Analyzer</span>
+                        </span>
+                    </a>
+
+                    <span class="auth-topbar-caption">
+                        Your career development workspace
+                    </span>
+                </header>
+
+                {% endif %}
+
+
+                <!-- SINGLE CONTENT BLOCK -->
+                <main class="{% if session.get('user_id') %}workspace-content{% else %}auth-main{% endif %}">
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    <div class="flash-container" id="flashContainer">
+
+                        {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+
+                    {% block content %}
+                    {% endblock %}
+
+                </main>
+
+
+                {% if session.get('user_id') %}
+
+                <footer class="workspace-footer">
+                    <span>© 2026 Resume Analyzer</span>
+                    <span>Built for better career opportunities.</span>
+                </footer>
+
+            </div>
+
+            <!-- RIGHT INFORMATION PANEL -->
+            <aside class="app-right-panel">
+
+                <div class="right-panel-heading">
+                    <div>
+                        <span class="sidebar-label">YOUR WORKSPACE</span>
+                        <h3>Activity</h3>
+                    </div>
+
+                    <span class="activity-dot"></span>
+                </div>
+
+                <div class="right-panel-card">
+                    <div class="mini-card-icon">✦</div>
+
+                    <h4>Keep growing</h4>
+
+                    <p>
+                        Small improvements to your resume can create
+                        better career opportunities.
+                    </p>
+                </div>
+
+                <div class="right-panel-section">
+                    <h4>Quick access</h4>
+
+                    <a href="{{ url_for('dashboard') }}" class="quick-link">
+                        <span>＋</span>
+                        Analyze a resume
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="{{ url_for('history') }}" class="quick-link">
+                        <span>▤</span>
+                        View past reports
+                        <span class="quick-arrow">↗</span>
+                    </a>
+                </div>
+
+                <div class="right-panel-note">
+                    <span>✧</span>
+                    <p>
+                        Your next opportunity starts with understanding
+                        your current skills.
+                    </p>
+                </div>
+
+                {% block right_panel %}
+                {% endblock %}
+
+            </aside>
+
+        </div>
+
+        {% else %}
+
+        <footer class="auth-footer">
+            © 2026 Resume Analyzer
+        </footer>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ACCOUNT DROPDOWN AND FLASH MESSAGE SCRIPTS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Account dropdown
+            const menuButton = document.getElementById("profileMenuButton");
+            const dropdown = document.getElementById("profileDropdown");
+
+            if (menuButton && dropdown) {
+
+                menuButton.addEventListener("click", function (event) {
+                    event.stopPropagation();
+
+                    const isOpen = dropdown.classList.toggle("show");
+
+                    menuButton.setAttribute("aria-expanded", isOpen);
+                });
+
+                document.addEventListener("click", function (event) {
+                    if (!dropdown.contains(event.target) &&
+                        !menuButton.contains(event.target)) {
+
+                        dropdown.classList.remove("show");
+                        menuButton.setAttribute("aria-expanded", "false");
+                    }
+                });
+
+            }
+
+            // Automatic flash message dismissal
+            const alerts = document.querySelectorAll(".flash-container .alert");
+
+            alerts.forEach(function (alert) {
+
+                setTimeout(function () {
+
+                    alert.classList.add("alert-hide");
+
+                    setTimeout(function () {
+                        alert.remove();
+                    }, 400);
+
+                }, 4000);
+
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Vercel local files
+.vercel/
+
+# Editor and OS files
+.DS_Store
+.vscode/
+
+# Logs
+*.log

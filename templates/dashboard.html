@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Resume Analyzer{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="workspace-dashboard">
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome-section">
+        <div>
+            <span class="dashboard-eyebrow">YOUR CAREER WORKSPACE</span>
+            <h1>Good to see you again.</h1>
+            <p>
+                Understand your skills, discover new opportunities
+                and take the next step in your career.
+            </p>
+        </div>
+
+        <div class="welcome-decoration">
+            <span>✳</span>
+        </div>
+    </section>
+
+
+    <!-- OVERVIEW -->
+    <section class="overview-section">
+
+        <div class="overview-heading">
+            <div>
+                <h2>Your overview</h2>
+                <p>A quick look at your career progress.</p>
+            </div>
+        </div>
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+                <div class="overview-card-top">
+                    <span>Completed analyses</span>
+                    <span class="overview-icon">▤</span>
+                </div>
+
+                <h3>{{ recent_reports|default([])|length }}</h3>
+                <p>Reports in your recent activity</p>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-card-top">
+                    <span>Career development</span>
+                    <span class="overview-icon">↗</span>
+                </div>
+
+                <h3>Keep learning</h3>
+                <p>Identify and improve your skill gaps</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESUME ANALYSIS WORKSPACE -->
+    <section class="upload-workspace">
+
+        <div class="upload-heading">
+            <div>
+                <span class="dashboard-eyebrow">NEW ANALYSIS</span>
+                <h2>Let's work on your resume.</h2>
+                <p>
+                    Upload your resume and get insights tailored
+                    to the role you want.
+                </p>
+            </div>
+
+            <span class="upload-heading-icon">✦</span>
+        </div>
+
+
+        <form id="analyzeForm"
+              action="{{ url_for('analyze') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <!-- TARGET ROLE -->
+            <div class="dashboard-form-group">
+                <label for="target_role">01. What role are you targeting?</label>
+
+                <input
+                    type="text"
+                    id="target_role"
+                    name="target_role"
+                    placeholder="e.g. Data Analyst, Python Developer..."
+                    required>
+            </div>
+
+
+            <!-- FILE UPLOAD -->
+            <div class="dashboard-form-group">
+                <label>02. Add your resume</label>
+
+                <label for="resume_file" class="resume-dropzone">
+
+                    <span class="upload-file-icon">↑</span>
+
+                    <span class="upload-main-text">
+                        Choose a resume to upload
+                    </span>
+
+                    <span class="upload-sub-text">
+                        PDF or DOCX format, maximum 5 MB
+                    </span>
+
+                    <span class="upload-select-text">
+                        Browse files
+                    </span>
+
+                    <input
+                        type="file"
+                        id="resume_file"
+                        name="resume_file"
+                        accept=".pdf,.docx">
+                </label>
+
+                <p class="selected-file" id="selectedFile">
+                    No file selected
+                </p>
+            </div>
+
+
+            <!-- DIVIDER -->
+            <div class="dashboard-or-divider">
+                <span></span>
+                <small>OR PASTE YOUR RESUME</small>
+                <span></span>
+            </div>
+
+
+            <!-- RESUME TEXT -->
+            <div class="dashboard-form-group">
+                <label for="resume_text">03. Paste your resume content</label>
+
+                <textarea
+                    id="resume_text"
+                    name="resume_text"
+                    rows="7"
+                    placeholder="Paste your resume content here..."></textarea>
+
+                <small class="field-hint">
+                    You can upload a document or paste your resume text.
+                </small>
+            </div>
+
+
+            <!-- SUBMIT -->
+            <button type="submit"
+                    class="workspace-analyze-btn"
+                    id="analyzeBtn">
+
+                <span id="analyzeBtnText">
+                    Analyze my resume
+                </span>
+
+                <span class="analyze-button-arrow">↗</span>
+
+                <span id="analyzeSpinner"
+                      class="analyze-spinner"
+                      style="display: none;">
+                </span>
+
+            </button>
+
+            <p class="upload-privacy-note">
+                Your resume is analyzed to provide career-related insights.
+            </p>
+
+        </form>
+
+    </section>
+
+
+    <!-- RECENT REPORTS -->
+    <section class="recent-workspace">
+
+        <div class="recent-workspace-heading">
+            <div>
+                <span class="dashboard-eyebrow">YOUR ACTIVITY</span>
+                <h2>Recent reports</h2>
+                <p>Pick up where you left off.</p>
+            </div>
+
+            <a href="{{ url_for('history') }}" class="all-reports-link">
+                View all reports <span>↗</span>
+            </a>
+        </div>
+
+
+        {% if recent_reports %}
+
+            <div class="recent-report-list">
+
+                {% for report in recent_reports %}
+
+                    <div class="recent-report-row">
+
+                        <div class="recent-report-file">
+                            <span class="recent-file-icon">PDF</span>
+
+                            <div class="recent-report-details">
+                                <h3>
+                                    {{ report.target_role or "Resume Analysis" }}
+                                </h3>
+
+                                <p>
+                                    {{ report.created_at.strftime('%d %b %Y')
+                                       if report.created_at
+                                       else "Date unavailable" }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <a href="{{ url_for('view_report', report_id=report.id) }}"
+                           class="recent-view-link">
+                            Open report <span>→</span>
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="recent-empty-state">
+                <span class="empty-folder-icon">▤</span>
+
+                <h3>Your workspace is ready.</h3>
+
+                <p>
+                    Your completed resume analyses will appear here.
+                    Start by uploading your first resume.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- DASHBOARD INTERACTIONS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("analyzeForm");
+    const fileInput = document.getElementById("resume_file");
+    const selectedFile = document.getElementById("selectedFile");
+
+    const button = document.getElementById("analyzeBtn");
+    const buttonText = document.getElementById("analyzeBtnText");
+    const spinner = document.getElementById("analyzeSpinner");
+
+    if (fileInput && selectedFile) {
+        fileInput.addEventListener("change", function () {
+
+            if (fileInput.files.length > 0) {
+                selectedFile.textContent =
+                    "Selected: " + fileInput.files[0].name;
+                selectedFile.classList.add("file-selected");
+            } else {
+                selectedFile.textContent = "No file selected";
+                selectedFile.classList.remove("file-selected");
+            }
+
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", function () {
+
+            button.disabled = true;
+            buttonText.textContent = "Analyzing your resume...";
+            spinner.style.display = "inline-block";
+
+        });
+    }
+
+});
+</script>
+
+{% endblock %}
